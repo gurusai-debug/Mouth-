@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mouth – Sign and Voice Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Telugu:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFF8EE; --ink:#1B2A2A; --muted:#5B6B6B; --teal:#0B6F6A; --teal-d:#07524E;
+  --saffron:#F2A33A; --coral:#E4572E; --card:#FFFFFF; --line:#E6DAC7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:'Noto Sans','Noto Sans Devanagari','Noto Sans Telugu','Noto Sans Tamil',system-ui,sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.4;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* header */
+header{
+  position:sticky;top:0;z-index:10;background:var(--teal);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;
+  box-shadow:0 2px 10px rgba(0,0,0,.18);
+}
+.brandrow{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.brand{font-size:28px;font-weight:800;letter-spacing:.5px}
+.tag{font-size:13px;opacity:.85}
+.ctrl{display:flex;flex-direction:column;gap:8px}
+.ctrl label{font-size:12px;opacity:.85;display:block;margin-bottom:2px}
+select{
+  width:100%;min-height:48px;border-radius:12px;border:2px solid #fff;background:#fff;color:var(--ink);
+  padding:0 12px;font-size:17px;font-weight:600;
+}
+.langs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.langs button{
+  min-height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;
+  font-size:17px;font-weight:700;
+}
+.langs button[aria-pressed=true]{background:#fff;color:var(--teal-d);border-color:#fff}
+
+main{max-width:720px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;gap:18px}
+section{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+section h2{margin:0;font-size:21px}
+section .sub{margin:2px 0 12px;color:var(--muted);font-size:14.5px}
+.badge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--saffron);color:#3a2300;font-weight:800;margin-right:8px;font-size:16px}
+
+/* mic */
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 12px}
+#mic{
+  width:132px;height:132px;border-radius:50%;border:0;background:var(--coral);color:#fff;
+  display:grid;place-items:center;box-shadow:0 8px 20px rgba(228,87,46,.4);transition:transform .1s;
+}
+#mic:active{transform:scale(.96)}
+#mic svg{width:64px;height:64px}
+#mic.on{animation:pulse 1.2s infinite;background:#B93A14}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(228,87,46,.6)}100%{box-shadow:0 0 0 28px rgba(228,87,46,0)}}
+.miclabel{font-size:18px;font-weight:700;text-align:center}
+.status{min-height:22px;font-size:14px;color:var(--muted);text-align:center}
+.status.err{color:#B3261E;font-weight:600}
+textarea{
+  width:100%;min-height:84px;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:19px;resize:vertical;background:#FFFEFB;
+}
+textarea:focus{border-color:var(--teal)}
+
+h3{font-size:15px;margin:14px 0 6px;color:var(--muted);text-transform:none;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  min-height:46px;padding:6px 16px;border-radius:999px;border:2px solid var(--teal);background:#fff;color:var(--teal-d);
+  font-size:17px;font-weight:700;
+}
+.chip.sel{background:var(--teal);color:#fff}
+.linkbtn{background:none;border:0;color:var(--teal-d);font-weight:700;text-decoration:underline;font-size:15px;min-height:44px;padding:0 4px}
+
+/* flashcards */
+.cards{
+  display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px;
+  -webkit-overflow-scrolling:touch;
+}
+.card{
+  flex:0 0 92%;min-width:0;scroll-snap-align:center;background:#FFF3DC;border:3px solid var(--saffron);border-radius:22px;
+  padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.card svg{width:100%;max-width:300px;height:auto;background:#fff;border-radius:16px;border:2px solid #F3E2BE}
+.card .word{font-size:38px;font-weight:800;line-height:1.1;text-align:center;color:var(--teal-d)}
+.card .en{font-size:14px;color:var(--muted);margin-top:-2px}
+.card .how{font-size:20px;text-align:center;font-weight:600;padding:2px 4px}
+.card .count{font-size:13px;color:var(--muted)}
+.empty{padding:14px;border:2px dashed var(--line);border-radius:16px;color:var(--muted);font-size:16px;text-align:center}
+.hand rect{fill:#F6D3AE;stroke:#8A5230;stroke-width:3}
+.hand .cu{fill:#EBBB8E}
+
+/* section 2 */
+.sentence{
+  min-height:92px;border-radius:16px;background:#12302F;color:#fff;padding:14px;font-size:30px;font-weight:800;line-height:1.25;
+  display:flex;align-items:center;word-break:break-word;
+}
+.sentence.ph{color:#9DB5B3;font-size:18px;font-weight:600}
+.actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:10px 0}
+.actions button{min-height:54px;border-radius:14px;border:2px solid var(--teal);background:#fff;font-size:17px;font-weight:700;color:var(--teal-d)}
+.actions .primary{background:var(--teal);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sbtn{
+  background:#FFF3DC;border:2px solid var(--saffron);border-radius:16px;padding:8px;min-height:120px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.sbtn:active{background:#FFE4B0}
+.sbtn svg{width:100%;max-width:120px;height:auto;background:#fff;border-radius:10px}
+.sbtn span{font-size:20px;font-weight:800;color:var(--teal-d)}
+.phrases{display:flex;flex-direction:column;gap:8px}
+.phrase{
+  text-align:left;min-height:56px;padding:10px 14px;border-radius:14px;border:2px solid var(--teal);background:#fff;
+  font-size:19px;font-weight:600;
+}
+
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.mbtn{
+  min-height:128px;border-radius:20px;border:3px solid var(--saffron);background:#FFF3DC;padding:10px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.mbtn:active,.mbtn.pop{background:#FFD98A;transform:scale(.97)}
+.mbtn .ic{font-size:50px;line-height:1}
+.mbtn .lb{font-size:19px;font-weight:800;color:var(--teal-d);text-align:center;line-height:1.2}
+.mbtn.yes{border-color:#2E9E5B;background:#E4F6EA}.mbtn.no{border-color:#C8452B;background:#FBE6E0}
+.mbtn.alert{border-color:#C8452B}
+.chat{height:300px;overflow-y:auto;background:#F4EEE2;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;border:2px solid var(--line)}
+.msg{max-width:84%;padding:8px 12px;border-radius:16px;font-size:18px;line-height:1.3;word-break:break-word}
+.msg small{display:block;font-size:12px;opacity:.7;font-weight:700;margin-bottom:2px}
+.msg.hear{align-self:flex-start;background:#fff;border:2px solid var(--line);border-bottom-left-radius:4px}
+.msg.sign{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
+.chat .none{margin:auto;color:var(--muted);font-size:15px;text-align:center}
+.sendrow{display:flex;gap:8px;margin-top:8px}
+.sendrow button{min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--teal);color:#fff;font-weight:800;font-size:17px}
+.sendrow button.ghost{background:#fff;color:var(--teal-d);border:2px solid var(--teal)}
+
+.camwrap{position:relative;border-radius:16px;overflow:hidden;background:#000;margin-top:10px;width:100%;max-height:70vh}
+.camwrap video,.camwrap canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.camtag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:6px 12px;font-size:20px;font-weight:800}
+.hold{height:14px;border-radius:8px;background:#E6DAC7;overflow:hidden;margin-top:8px}
+.hold i{display:block;height:100%;width:0;background:var(--coral)}
+.legend{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.legend div{display:flex;gap:10px;align-items:center;background:#FFF3DC;border:2px solid #F3E2BE;border-radius:12px;padding:6px 10px;font-size:16px}
+.legend b{font-size:28px;line-height:1}
+footer{font-size:12.5px;color:var(--muted);text-align:center;padding:0 16px 20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brandrow"><span class="brand">Mouth</span><span class="tag" id="tag"></span></div>
+  <div class="ctrl">
+    <div>
+      <label for="scenario" id="scLabel"></label>
+      <select id="scenario">
+        <option value="hospital"></option>
+        <option value="clinic"></option>
+        <option value="railway"></option>
+      </select>
+    </div>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">EN</button>
+      <button data-lang="hi" aria-pressed="false">हिं</button>
+      <button data-lang="te" aria-pressed="false">తె</button>
+      <button data-lang="ta" aria-pressed="false">த</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SECTION 1 -->
+  <section aria-labelledby="h1">
+    <h2 id="h1"><span class="badge">1</span><span id="h1t"></span></h2>
+    <p class="sub" id="h1s"></p>
+
+    <div class="micwrap">
+      <button id="mic" aria-label="Tap to speak">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="12" rx="3" fill="#fff"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>
+        </svg>
+      </button>
+      <div class="miclabel" id="micLabel"></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <textarea id="text" rows="3" aria-label="Type message"></textarea>
+    <div class="sendrow"><button id="send"></button></div>
+
+    <h3 id="qwT"></h3>
+    <div class="chips" id="quick"></div>
+
+    <h3 id="signsT" style="display:none"></h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <span></span>
+      <button class="linkbtn" id="allBtn"></button>
+    </div>
+    <div class="cards" id="cards" tabindex="0" aria-live="polite"></div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section aria-labelledby="h2">
+    <h2 id="h2"><span class="badge">2</span><span id="h2t"></span></h2>
+    <p class="sub" id="h2s"></p>
+
+    <div class="sentence ph" id="sentence" aria-live="assertive"></div>
+    <div class="actions" style="grid-template-columns:1fr">
+      <button class="primary" id="speak"></button>
+    </div>
+    <div class="status" id="status2" role="status"></div>
+
+    <div class="mgrid" id="mgrid"></div>
+
+    <h3 id="camT"></h3>
+    <div class="actions" style="grid-template-columns:1fr;margin:4px 0"><button class="primary" id="camBtn"></button></div>
+    <div class="camwrap" id="camwrap" hidden>
+      <video id="vid" playsinline muted autoplay></video><canvas id="ov"></canvas>
+      <div class="camtag" id="camtag"></div>
+    </div>
+    <div class="hold" id="holdbar" hidden><i id="holdfill"></i></div>
+    <div class="status" id="camstatus" role="status" aria-live="polite"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section aria-labelledby="h3c">
+    <h2 id="h3c" style="margin-bottom:10px"></h2>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="sendrow"><button class="ghost" id="clearChat"></button></div>
+  </section>
+</main>
+<footer>Sign guides are simplified drawings. Regional Indian Sign Language varies, so confirm with a local signer when it matters.</footer>
+
+<script>
+/* ---------- data ---------- */
+const LANGS = {en:'en-IN', hi:'hi-IN', te:'te-IN', ta:'ta-IN'};
+const UI = {
+  tag:{en:'Sign ↔ Voice',hi:'संकेत ↔ आवाज़',te:'సంకేతం ↔ స్వరం',ta:'சைகை ↔ குரல்'},
+  where:{en:'Where are you?',hi:'आप कहाँ हैं?',te:'మీరు ఎక్కడ ఉన్నారు?',ta:'நீங்கள் எங்கே?'},
+  hospital:{en:'Hospital',hi:'अस्पताल',te:'ఆసుపత్రి',ta:'மருத்துவமனை'},
+  clinic:{en:'Clinic',hi:'क्लिनिक',te:'క్లినిక్',ta:'கிளினிக்'},
+  railway:{en:'Railway counter',hi:'रेलवे काउंटर',te:'రైల్వే కౌంటర్',ta:'ரயில்வே கவுண்டர்'},
+  h1:{en:'Hearing person',hi:'सुनने वाला व्यक्ति',te:'వినగలిగే వ్యక్తి',ta:'கேட்கும் நபர்'},
+  h1s:{en:'Speak or type. Signs appear below.',hi:'बोलें या लिखें। संकेत नीचे दिखेंगे।',te:'మాట్లాడండి లేదా టైప్ చేయండి. సంకేతాలు కింద కనిపిస్తాయి.',ta:'பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள். சைகைகள் கீழே தெரியும்.'},
+  tap:{en:'Tap to speak',hi:'बोलने के लिए दबाएँ',te:'మాట్లాడటానికి నొక్కండి',ta:'பேச தட்டவும்'},
+  listening:{en:'Listening… tap to stop',hi:'सुन रहा है… रोकने के लिए दबाएँ',te:'వింటోంది… ఆపడానికి నొక్కండి',ta:'கேட்கிறது… நிறுத்த தட்டவும்'},
+  ph:{en:'Or type here: hello, help, doctor…',hi:'या यहाँ लिखें: नमस्ते, मदद, डॉक्टर…',te:'లేదా ఇక్కడ టైప్ చేయండి: నమస్కారం, సహాయం, డాక్టర్…',ta:'அல்லது இங்கே தட்டச்சு செய்யுங்கள்: வணக்கம், உதவி, டாக்டர்…'},
+  quick:{en:'Quick words',hi:'तुरंत शब्द',te:'త్వరిత పదాలు',ta:'விரைவு சொற்கள்'},
+  all:{en:'Show all signs',hi:'सभी संकेत देखें',te:'అన్ని సంకేతాలు చూడండి',ta:'அனைத்து சைகைகள்'},
+  hide:{en:'Show matches only',hi:'केवल मिले शब्द दिखाएँ',te:'సరిపోలినవి మాత్రమే చూపండి',ta:'பொருந்தியவை மட்டும்'},
+  none:{en:'No sign word found yet. Try:',hi:'अभी कोई संकेत शब्द नहीं मिला। कोशिश करें:',te:'ఇంకా సంకేత పదం కనబడలేదు. ప్రయత్నించండి:',ta:'இன்னும் சைகை சொல் கிடைக்கவில்லை. முயற்சிக்கவும்:'},
+  h2:{en:'Non-speaking person',hi:'बोल न सकने वाला व्यक्ति',te:'మాట్లాడలేని వ్యక్తి',ta:'பேச இயலாத நபர்'},
+  h2s:{en:'Tap a button. The message is shown and spoken aloud.',hi:'बटन दबाएँ। संदेश दिखेगा और बोला जाएगा।',te:'బటన్ నొక్కండి. సందేశం కనిపిస్తుంది, వినిపిస్తుంది.',ta:'பொத்தானைத் தட்டவும். செய்தி காட்டப்பட்டு ஒலிக்கும்.'},
+  camT:{en:'Camera signs',hi:'कैमरा संकेत',te:'కెమెరా సంకేతాలు',ta:'கேமரா சைகைகள்'},
+  camStart:{en:'📷 Start Camera',hi:'📷 कैमरा शुरू करें',te:'📷 కెమెరా ప్రారంభించండి',ta:'📷 கேமராவைத் தொடங்கு'},
+  camStop:{en:'⏹ Stop Camera',hi:'⏹ कैमरा बंद करें',te:'⏹ కెమెరా ఆపండి',ta:'⏹ கேமராவை நிறுத்து'},
+  camLoad:{en:'Loading hand tracking…',hi:'हैंड ट्रैकिंग लोड हो रही है…',te:'హ్యాండ్ ట్రాకింగ్ లోడ్ అవుతోంది…',ta:'கை கண்காணிப்பு ஏற்றப்படுகிறது…'},
+  camReady:{en:'Show a sign and hold it steady for 2 seconds.',hi:'संकेत दिखाएँ और 2 सेकंड स्थिर रखें।',te:'సంకేతం చూపి 2 సెకన్లు స్థిరంగా పట్టుకోండి.',ta:'சைகையைக் காட்டி 2 வினாடி அசையாமல் பிடியுங்கள்.'},
+  camBlocked:{en:'Camera is blocked or unavailable here. Allow camera access, or open this page directly in your phone browser.',hi:'यहाँ कैमरा बंद या उपलब्ध नहीं है। कैमरा अनुमति दें, या इस पेज को सीधे फ़ोन ब्राउज़र में खोलें।',te:'ఇక్కడ కెమెరా బ్లాక్ అయింది లేదా అందుబాటులో లేదు. కెమెరా అనుమతి ఇవ్వండి, లేదా ఈ పేజీని ఫోన్ బ్రౌజర్‌లో నేరుగా తెరవండి.',ta:'இங்கே கேமரா தடுக்கப்பட்டுள்ளது அல்லது இல்லை. கேமரா அனுமதி தரவும், அல்லது இந்தப் பக்கத்தை தொலைபேசி உலாவியில் நேரடியாகத் திறக்கவும்.'},
+  camModelFail:{en:'Hand tracking could not load. Check your internet connection and try again.',hi:'हैंड ट्रैकिंग लोड नहीं हो सकी। इंटरनेट जाँचकर फिर कोशिश करें।',te:'హ్యాండ్ ట్రాకింగ్ లోడ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.',ta:'கை கண்காணிப்பை ஏற்ற முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'},
+  camNoHand:{en:'No hand seen.',hi:'हाथ नहीं दिख रहा।',te:'చేయి కనబడలేదు.',ta:'கை தெரியவில்லை.'},
+  camHold:{en:'Keep holding…',hi:'रोके रखें…',te:'పట్టుకుని ఉండండి…',ta:'பிடித்திருங்கள்…'},
+  camDone:{en:'Spoken. Lower your hand, then show the next sign.',hi:'बोल दिया। हाथ नीचे करें, फिर अगला संकेत दिखाएँ।',te:'చెప్పబడింది. చేయి దించి, తర్వాతి సంకేతం చూపండి.',ta:'ஒலித்தது. கையைக் கீழே இறக்கி, அடுத்த சைகையைக் காட்டுங்கள்.'},
+  repeat:{en:'🔊 Repeat',hi:'🔊 दोबारा सुनाएँ',te:'🔊 మళ్లీ వినిపించు',ta:'🔊 மீண்டும் ஒலி'},
+  chat:{en:'Conversation',hi:'बातचीत',te:'సంభాషణ',ta:'உரையாடல்'},
+  chatEmpty:{en:'Messages from both sides appear here.',hi:'दोनों तरफ़ के संदेश यहाँ दिखेंगे।',te:'ఇద్దరి సందేశాలు ఇక్కడ కనిపిస్తాయి.',ta:'இருவரின் செய்திகளும் இங்கே தெரியும்.'},
+  send:{en:'Send to chat',hi:'चैट में भेजें',te:'చాట్‌కు పంపండి',ta:'அரட்டைக்கு அனுப்பு'},
+  empty:{en:'Your message appears here',hi:'आपका संदेश यहाँ दिखेगा',te:'మీ సందేశం ఇక్కడ కనిపిస్తుంది',ta:'உங்கள் செய்தி இங்கே தெரியும்'},
+  speak:{en:'🔊 Speak aloud',hi:'🔊 बोलकर सुनाएँ',te:'🔊 గట్టిగా చదవండి',ta:'🔊 சத்தமாகப் படி'},
+  clear:{en:'Clear',hi:'साफ़ करें',te:'తొలగించు',ta:'அழி'},
+  phrases:{en:'Ready phrases',hi:'तैयार वाक्य',te:'సిద్ధ వాక్యాలు',ta:'தயார் வாக்கியங்கள்'},
+  signs:{en:'Signs',hi:'संकेत',te:'సంకేతాలు',ta:'சைகைகள்'},
+  micFail:{en:"Voice input isn't available here. Please type instead.",hi:'यहाँ आवाज़ इनपुट उपलब्ध नहीं है। कृपया लिखें।',te:'ఇక్కడ వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. దయచేసి టైప్ చేయండి.',ta:'இங்கே குரல் உள்ளீடு கிடைக்கவில்லை. தயவுசெய்து தட்டச்சு செய்யுங்கள்.'},
+  noSpeech:{en:'Nothing heard. Tap and try again.',hi:'कुछ सुनाई नहीं दिया। फिर कोशिश करें।',te:'ఏమీ వినిపించలేదు. మళ్లీ ప్రయత్నించండి.',ta:'எதுவும் கேட்கவில்லை. மீண்டும் முயற்சிக்கவும்.'},
+  ttsFail:{en:"Speech output isn't available on this device.",hi:'इस डिवाइस पर बोलने की सुविधा उपलब्ध नहीं है।',te:'ఈ పరికరంలో మాట్లాడే సౌకర్యం అందుబాటులో లేదు.',ta:'இந்த சாதனத்தில் பேச்சு வெளியீடு இல்லை.'},
+  noVoice:{en:'This device may not have a voice for this language.',hi:'इस डिवाइस में इस भाषा की आवाज़ नहीं हो सकती।',te:'ఈ పరికరంలో ఈ భాషకు స్వరం లేకపోవచ్చు.',ta:'இந்த சாதனத்தில் இந்த மொழிக்கான குரல் இல்லாமல் இருக்கலாம்.'}
+};
+
+/* word data: label, instruction, aliases (matched on whole tokens, any language) */
+const WORDS = {
+  hello:{l:{en:'Hello',hi:'नमस्ते',te:'నమస్కారం',ta:'வணக்கம்'},
+    how:{en:'Open palm at your forehead, then move it outward like a salute.',hi:'खुली हथेली माथे के पास रखें, फिर सलामी की तरह बाहर की ओर ले जाएँ।',te:'తెరిచిన అరచేతిని నుదుటి దగ్గర ఉంచి, సెల్యూట్ లాగా బయటకు కదపండి.',ta:'திறந்த உள்ளங்கையை நெற்றியருகே வைத்து, சல்யூட் போல வெளியே நகர்த்துங்கள்.'},
+    al:['hello','hi','hey','namaste','namaskar','namaskaram','vanakkam','नमस्ते','नमस्कार','నమస్కారం','నమస్తే','வணக்கம்']},
+  help:{l:{en:'Help',hi:'मदद',te:'సహాయం',ta:'உதவி'},
+    how:{en:'Rest a fist on your open palm, then lift both hands up together.',hi:'एक मुट्ठी को दूसरी खुली हथेली पर रखें, फिर दोनों हाथ साथ ऊपर उठाएँ।',te:'ఒక పిడికిలిని మరో తెరిచిన అరచేతిపై ఉంచి, రెండు చేతులను కలిపి పైకి ఎత్తండి.',ta:'ஒரு முஷ்டியை மற்றொரு திறந்த உள்ளங்கையில் வைத்து, இரு கைகளையும் சேர்த்து மேலே தூக்குங்கள்.'},
+    al:['help','madad','sahayam','udhavi','मदद','सहायता','సహాయం','సాయం','உதவி']},
+  doctor:{l:{en:'Doctor',hi:'डॉक्टर',te:'డాక్టర్',ta:'டாக்டர்'},
+    how:{en:'Press two fingers on your wrist, like feeling a pulse.',hi:'कलाई पर दो उँगलियाँ रखें, जैसे नब्ज़ देख रहे हों।',te:'మణికట్టుపై రెండు వేళ్లు ఉంచండి, నాడి చూస్తున్నట్లు.',ta:'மணிக்கட்டில் இரண்டு விரல்களை வைத்து, நாடி பார்ப்பது போல் காட்டுங்கள்.'},
+    al:['doctor','dr','डॉक्टर','डाक्टर','चिकित्सक','డాక్టర్','వైద్యుడు','டாக்டர்','மருத்துவர்']},
+  pain:{l:{en:'Pain',hi:'दर्द',te:'నొప్పి',ta:'வலி'},
+    how:{en:'Point both index fingers at each other and twist them near the hurting spot.',hi:'दोनों तर्जनी उँगलियाँ आमने-सामने करें और दर्द वाली जगह के पास घुमाएँ।',te:'రెండు చూపుడు వేళ్లను ఒకదానికొకటి ఎదురుగా ఉంచి, నొప్పి ఉన్న చోట తిప్పండి.',ta:'இரு ஆள்காட்டி விரல்களையும் எதிரெதிராக வைத்து, வலிக்கும் இடத்தருகே திருப்புங்கள்.'},
+    al:['pain','hurt','hurts','ache','dard','noppi','vali','दर्द','నొప్పి','வலி']},
+  water:{l:{en:'Water',hi:'पानी',te:'నీళ్లు',ta:'தண்ணீர்'},
+    how:{en:'Make a W with three fingers and tap your chin twice.',hi:'तीन उँगलियों से W बनाएँ और ठुड्डी को दो बार छुएँ।',te:'మూడు వేళ్లతో W ఆకారం చేసి గడ్డాన్ని రెండుసార్లు తాకండి.',ta:'மூன்று விரல்களால் W வடிவம் செய்து, தாடையை இரண்டு முறை தொடுங்கள்.'},
+    al:['water','pani','neellu','thanni','tanni','पानी','జలం','నీళ్లు','నీళ్ళు','నీరు','తాగునీరు','தண்ணீர்','நீர்']},
+  medicine:{l:{en:'Medicine',hi:'दवा',te:'మందు',ta:'மருந்து'},
+    how:{en:'Tap your fingertips on your open palm, then mime putting a pill in your mouth.',hi:'खुली हथेली पर उँगलियों के सिरे थपथपाएँ, फिर मुँह में गोली डालने का इशारा करें।',te:'అరచేతిపై వేళ్ల కొనలతో తట్టి, నోటిలో మాత్ర వేసుకున్నట్లు చూపండి.',ta:'உள்ளங்கையில் விரல் நுனிகளால் தட்டி, வாயில் மாத்திரை போடுவது போல் காட்டுங்கள்.'},
+    al:['medicine','medicines','tablet','tablets','dawa','dawai','marundhu','दवा','दवाई','दवाइयाँ','మందు','మందులు','மருந்து','மருந்துகள்']},
+  ticket:{l:{en:'Ticket',hi:'टिकट',te:'టికెట్',ta:'டிக்கெட்'},
+    how:{en:'Pinch a small card shape between thumb and finger, then pull it out.',hi:'अंगूठे और उँगली से छोटा कार्ड पकड़ने का इशारा करें, फिर बाहर खींचें।',te:'బొటనవేలు, వేలుతో చిన్న కార్డు పట్టుకున్నట్లు చేసి బయటకు లాగండి.',ta:'கட்டைவிரல், விரலால் சிறிய அட்டையைப் பிடிப்பது போல் காட்டி வெளியே இழுங்கள்.'},
+    al:['ticket','tickets','टिकट','టికెట్','டிக்கெட்']},
+  train:{l:{en:'Train',hi:'ट्रेन',te:'రైలు',ta:'ரயில்'},
+    how:{en:'Slide two fingers forward along the two fingers of your other hand, like wheels on rails.',hi:'दो उँगलियों को दूसरे हाथ की दो उँगलियों पर आगे सरकाएँ, पटरी पर पहियों की तरह।',te:'రెండు వేళ్లను మరో చేతి రెండు వేళ్లపై ముందుకు జారించండి, పట్టాలపై చక్రాల్లా.',ta:'இரண்டு விரல்களை மற்றொரு கையின் இரண்டு விரல்களின் மேல் முன்னே நகர்த்துங்கள், தண்டவாளத்தில் சக்கரம் போல.'},
+    al:['train','trains','rail','railway','ट्रेन','रेल','రైలు','ரயில்','ரெயில்']},
+  yes:{l:{en:'Yes',hi:'हाँ',te:'అవును',ta:'ஆம்'},
+    how:{en:'Make a fist and nod it up and down.',hi:'मुट्ठी बनाकर ऊपर-नीचे हिलाएँ।',te:'పిడికిలి చేసి పైకి కిందకు ఊపండి.',ta:'முஷ்டி செய்து மேலும் கீழும் அசையுங்கள்.'},
+    al:['yes','yeah','yep','haan','han','avunu','aam','हाँ','हां','అవును','ஆம்']},
+  no:{l:{en:'No',hi:'नहीं',te:'కాదు',ta:'இல்லை'},
+    how:{en:'Hold up your index finger and shake it side to side.',hi:'तर्जनी उँगली उठाकर दाएँ-बाएँ हिलाएँ।',te:'చూపుడు వేలు పైకెత్తి అటు ఇటు ఊపండి.',ta:'ஆள்காட்டி விரலை உயர்த்தி பக்கவாட்டில் ஆட்டுங்கள்.'},
+    al:['no','nope','nahi','nahin','kadu','illai','नहीं','नही','కాదు','లేదు','இல்லை']}
+};
+const ALL = Object.keys(WORDS);
+const ORDER = {
+  hospital:['help','doctor','pain','medicine','water','yes','no','hello','ticket','train'],
+  clinic:['doctor','pain','medicine','hello','water','help','yes','no','ticket','train'],
+  railway:['ticket','train','help','water','yes','no','hello','doctor','pain','medicine']
+};
+const PHRASES = {
+  hospital:[
+    {en:'I need a doctor.',hi:'मुझे डॉक्टर चाहिए।',te:'నాకు డాక్టర్ కావాలి.',ta:'எனக்கு டாக்டர் வேண்டும்.'},
+    {en:'I am in pain.',hi:'मुझे दर्द हो रहा है।',te:'నాకు నొప్పిగా ఉంది.',ta:'எனக்கு வலிக்கிறது.'},
+    {en:'Please give me water.',hi:'कृपया मुझे पानी दीजिए।',te:'దయచేసి నాకు నీళ్లు ఇవ్వండి.',ta:'தயவுசெய்து எனக்கு தண்ணீர் கொடுங்கள்.'}
+  ],
+  clinic:[
+    {en:'I want to see the doctor.',hi:'मुझे डॉक्टर से मिलना है।',te:'నేను డాక్టర్‌ను కలవాలి.',ta:'நான் டாக்டரைப் பார்க்க வேண்டும்.'},
+    {en:'I need medicine.',hi:'मुझे दवा चाहिए।',te:'నాకు మందు కావాలి.',ta:'எனக்கு மருந்து வேண்டும்.'},
+    {en:'I cannot hear. Please write it down.',hi:'मैं सुन नहीं सकता। कृपया लिखकर बताइए।',te:'నాకు వినిపించదు. దయచేసి రాసి చూపించండి.',ta:'எனக்குக் கேட்காது. தயவுசெய்து எழுதிக் காட்டுங்கள்.'}
+  ],
+  railway:[
+    {en:'One ticket, please.',hi:'कृपया एक टिकट दीजिए।',te:'దయచేసి ఒక టికెట్ ఇవ్వండి.',ta:'தயவுசெய்து ஒரு டிக்கெட் கொடுங்கள்.'},
+    {en:'When does the train leave?',hi:'ट्रेन कब चलेगी?',te:'రైలు ఎప్పుడు బయలుదేరుతుంది?',ta:'ரயில் எப்போது புறப்படும்?'},
+    {en:'I cannot hear. Please write it down.',hi:'मैं सुन नहीं सकता। कृपया लिखकर बताइए।',te:'నాకు వినిపించదు. దయచేసి రాసి చూపించండి.',ta:'எனக்குக் கேட்காது. தயவுசெய்து எழுதிக் காட்டுங்கள்.'}
+  ]
+};
+
+
+const M = {
+  nospeak:{ic:'🤐',l:{en:'I cannot speak',hi:'मैं बोल नहीं सकता',te:'నేను మాట్లాడలేను',ta:'என்னால் பேச முடியாது'},
+    s:{en:'I cannot speak. Please read my screen.',hi:'मैं बोल नहीं सकता। कृपया मेरी स्क्रीन पढ़ें।',te:'నేను మాట్లాడలేను. దయచేసి నా స్క్రీన్ చదవండి.',ta:'என்னால் பேச முடியாது. தயவுசெய்து என் திரையைப் படியுங்கள்.'}},
+  calldoc:{ic:'🧑‍⚕️',alert:1,l:{en:'Call a Doctor',hi:'डॉक्टर बुलाओ',te:'డాక్టర్‌ను పిలవండి',ta:'டாக்டரை அழையுங்கள்'},
+    s:{en:'Please call a doctor.',hi:'कृपया डॉक्टर को बुलाइए।',te:'దయచేసి డాక్టర్‌ను పిలవండి.',ta:'தயவுசெய்து டாக்டரை அழையுங்கள்.'}},
+  water:{ic:'💧',l:{en:'I need Water',hi:'मुझे पानी चाहिए',te:'నాకు నీళ్లు కావాలి',ta:'எனக்கு தண்ணீர்'},
+    s:{en:'I need water.',hi:'मुझे पानी चाहिए।',te:'నాకు నీళ్లు కావాలి.',ta:'எனக்கு தண்ணீர் வேண்டும்.'}},
+  severe:{ic:'😣',alert:1,l:{en:'Severe Pain',hi:'तेज़ दर्द',te:'తీవ్రమైన నొప్పి',ta:'கடுமையான வலி'},
+    s:{en:'I am in severe pain.',hi:'मुझे बहुत तेज़ दर्द हो रहा है।',te:'నాకు చాలా తీవ్రమైన నొప్పిగా ఉంది.',ta:'எனக்கு மிகவும் கடுமையான வலி உள்ளது.'}},
+  medicine:{ic:'💊',l:{en:'Medicine',hi:'दवा',te:'మందు',ta:'மருந்து'},
+    s:{en:'I need my medicine.',hi:'मुझे अपनी दवा चाहिए।',te:'నాకు నా మందు కావాలి.',ta:'எனக்கு என் மருந்து வேண்டும்.'}},
+  pharmacy:{ic:'⚕️',l:{en:'Pharmacy',hi:'दवा की दुकान',te:'మందుల దుకాణం',ta:'மருந்துக் கடை'},
+    s:{en:'Where is the pharmacy?',hi:'दवा की दुकान कहाँ है?',te:'మందుల దుకాణం ఎక్కడ ఉంది?',ta:'மருந்துக் கடை எங்கே உள்ளது?'}},
+  water2:{ic:'💧',l:{en:'Water',hi:'पानी',te:'నీళ్లు',ta:'தண்ணீர்'},s:{en:'I need water.',hi:'मुझे पानी चाहिए।',te:'నాకు నీళ్లు కావాలి.',ta:'எனக்கு தண்ணீர் வேண்டும்.'}},
+  camHello:{ic:'🖐️',l:{en:'Hello',hi:'नमस्ते',te:'నమస్కారం',ta:'வணக்கம்'},s:{en:'Hello, I need help.',hi:'नमस्ते, मुझे मदद चाहिए।',te:'నమస్కారం, నాకు సహాయం కావాలి.',ta:'வணக்கம், எனக்கு உதவி வேண்டும்.'}},
+  camThanks:{ic:'✌️',l:{en:'Thank you',hi:'धन्यवाद',te:'ధన్యవాదాలు',ta:'நன்றி'},s:{en:'Thank you.',hi:'धन्यवाद।',te:'ధన్యవాదాలు.',ta:'நன்றி.'}},
+  yes:{ic:'✅',cls:'yes',l:{en:'Yes',hi:'हाँ',te:'అవును',ta:'ஆம்'},s:{en:'Yes.',hi:'हाँ।',te:'అవును.',ta:'ஆம்.'}},
+  no:{ic:'❌',cls:'no',l:{en:'No',hi:'नहीं',te:'కాదు',ta:'இல்லை'},s:{en:'No.',hi:'नहीं।',te:'కాదు.',ta:'இல்லை.'}},
+  ticket:{ic:'🎫',l:{en:'Ticket Help',hi:'टिकट सहायता',te:'టికెట్ సహాయం',ta:'டிக்கெட் உதவி'},
+    s:{en:'I need help with a ticket.',hi:'मुझे टिकट में मदद चाहिए।',te:'నాకు టికెట్ విషయంలో సహాయం కావాలి.',ta:'எனக்கு டிக்கெட் விஷயத்தில் உதவி வேண்டும்.'}},
+  platform:{ic:'🚉',l:{en:'Which Platform',hi:'कौन सा प्लेटफ़ॉर्म',te:'ఏ ప్లాట్‌ఫారమ్',ta:'எந்த பிளாட்பாரம்'},
+    s:{en:'Which platform is it?',hi:'यह कौन सा प्लेटफ़ॉर्म है?',te:'ఇది ఏ ప్లాట్‌ఫారమ్?',ta:'இது எந்த பிளாட்பாரம்?'}},
+  timing:{ic:'🕒',l:{en:'Train Timing',hi:'ट्रेन का समय',te:'రైలు సమయం',ta:'ரயில் நேரம்'},
+    s:{en:'What is the train timing?',hi:'ट्रेन का समय क्या है?',te:'రైలు సమయం ఎంత?',ta:'ரயில் நேரம் என்ன?'}},
+  deaf:{ic:'🧏',l:{en:'I am Deaf',hi:'मैं बहरा हूँ',te:'నేను చెవిటివాడిని',ta:'நான் காது கேளாதவன்'},
+    s:{en:'I am deaf. Please write or show your answer.',hi:'मैं बहरा हूँ। कृपया जवाब लिखकर या दिखाकर बताइए।',te:'నేను చెవిటివాడిని. దయచేసి సమాధానం రాసి చూపించండి.',ta:'நான் காது கேளாதவன். தயவுசெய்து பதிலை எழுதிக் காட்டுங்கள்.'}},
+  help:{ic:'🆘',alert:1,l:{en:'Help',hi:'मदद',te:'సహాయం',ta:'உதவி'},
+    s:{en:'I need help.',hi:'मुझे मदद चाहिए।',te:'నాకు సహాయం కావాలి.',ta:'எனக்கு உதவி வேண்டும்.'}},
+  seedoc:{ic:'🩺',l:{en:'See the Doctor',hi:'डॉक्टर से मिलना',te:'డాక్టర్‌ను కలవాలి',ta:'டாக்டரைப் பார்க்க'},
+    s:{en:'I want to see the doctor.',hi:'मुझे डॉक्टर से मिलना है।',te:'నేను డాక్టర్‌ను కలవాలి.',ta:'நான் டாக்டரைப் பார்க்க வேண்டும்.'}},
+  appt:{ic:'📅',l:{en:'Appointment',hi:'अपॉइंटमेंट',te:'అపాయింట్‌మెంట్',ta:'அப்பாயின்ட்மென்ட்'},
+    s:{en:'I have an appointment.',hi:'मेरी अपॉइंटमेंट है।',te:'నాకు అపాయింట్‌మెంట్ ఉంది.',ta:'எனக்கு அப்பாயின்ட்மென்ட் உள்ளது.'}},
+  painhere:{ic:'🤕',l:{en:'Pain',hi:'दर्द',te:'నొప్పి',ta:'வலி'},
+    s:{en:'I have pain here.',hi:'मुझे यहाँ दर्द है।',te:'నాకు ఇక్కడ నొప్పిగా ఉంది.',ta:'எனக்கு இங்கே வலிக்கிறது.'}}
+};
+const GRID = {
+  hospital:['nospeak','calldoc','water','severe','medicine','pharmacy','yes','no'],
+  railway:['ticket','platform','timing','deaf','help','water2','yes','no'],
+  clinic:['nospeak','seedoc','appt','painhere','medicine','water','yes','no']
+};
+
+/* ---------- hand icons (simplified drawings) ---------- */
+function hand(f,tx,ty,s,r){
+  const xs=[60,81,102,123], hs=[70,80,72,58];
+  let ext='',cur='';
+  for(let i=0;i<4;i++){
+    if(f[i+1]) ext+=`<rect x="${xs[i]}" y="${108-hs[i]}" width="17" height="${hs[i]}" rx="8.5"/>`;
+    else cur+=`<rect x="${xs[i]}" y="90" width="17" height="30" rx="8.5" class="cu"/>`;
+  }
+  const thumb=f[0]
+    ? `<rect x="32" y="112" width="18" height="52" rx="9" transform="rotate(-35 50 160)"/>`
+    : `<rect x="64" y="112" width="52" height="18" rx="9" class="cu"/>`;
+  return `<g class="hand" transform="translate(${tx} ${ty}) scale(${s}) rotate(${r} 100 100)"><rect x="76" y="150" width="48" height="46" rx="10"/>${ext}<rect x="60" y="100" width="80" height="68" rx="22"/>${cur}${thumb}</g>`;
+}
+function arrow(x1,y1,x2,y2,c='#E4572E'){
+  const a=Math.atan2(y2-y1,x2-x1), l=13;
+  const p1=[x2-l*Math.cos(a-.5),y2-l*Math.sin(a-.5)], p2=[x2-l*Math.cos(a+.5),y2-l*Math.sin(a+.5)];
+  return `<g stroke="${c}" stroke-width="5" stroke-linecap="round" fill="${c}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polygon stroke="none" points="${x2},${y2} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}"/></g>`;
+}
+const ICON = {
+  hello: hand([1,1,1,1,1],30,10,1,8)+arrow(178,70,226,50),
+  help:  hand([1,1,1,1,1],0,75,.78,90)+hand([0,0,0,0,0],70,0,.6,0)+arrow(215,140,215,45),
+  doctor:`<rect x="12" y="165" width="216" height="38" rx="18" fill="#F6D3AE" stroke="#8A5230" stroke-width="3"/>`+hand([0,1,1,0,0],40,5,.8,180)+`<text x="190" y="70" font-size="42" fill="#E4572E" text-anchor="middle">♥</text>`,
+  pain:  hand([0,1,0,0,0],-5,40,.72,60)+hand([0,1,0,0,0],93,40,.72,-60)+`<polyline points="104,40 116,62 104,80 118,100" fill="none" stroke="#E4572E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  water: hand([0,1,1,1,0],55,15,1,0)+arrow(205,130,205,75)+arrow(30,75,30,130,'#E4572E'),
+  medicine: hand([1,1,1,1,1],5,70,.8,90)+`<g transform="rotate(-30 150 45)"><rect x="124" y="32" width="26" height="26" rx="13" fill="#E4572E"/><rect x="138" y="32" width="26" height="26" rx="13" fill="#fff" stroke="#E4572E" stroke-width="3"/><rect x="124" y="32" width="26" height="26" rx="13" fill="#E4572E"/></g>`+arrow(150,75,150,115),
+  ticket: hand([1,1,0,0,0],20,10,1,0)+`<rect x="150" y="70" width="72" height="46" rx="6" fill="#fff" stroke="#0B6F6A" stroke-width="4" stroke-dasharray="8 6"/>`+arrow(150,150,225,150),
+  train: hand([0,1,1,0,0],5,95,.7,90)+hand([0,1,1,0,0],22,15,.7,90)+arrow(110,20,225,20),
+  yes:   hand([0,0,0,0,0],40,10,1,0)+arrow(205,80,205,35)+arrow(205,110,205,155),
+  no:    hand([0,1,0,0,0],40,18,1,0)+arrow(100,20,45,20)+arrow(160,20,215,20)
+};
+const svg = id => `<svg viewBox="0 0 240 215" role="img" aria-label="${id} hand sign" xmlns="http://www.w3.org/2000/svg">${ICON[id]}</svg>`;
+
+/* ---------- state ---------- */
+let lang='en', scenario='hospital', showAll=false, matched=[], quickPick=null;
+let current=null; // id of last tapped message
+let chat=[]; // {who:'hear'|'sign', text}
+const $ = id => document.getElementById(id);
+const t = k => UI[k][lang];
+
+/* ---------- detection ---------- */
+const ALIAS = {};
+ALL.forEach(id => WORDS[id].al.forEach(a => ALIAS[a.toLowerCase()] = id));
+function detect(text){
+  const toks = text.toLowerCase().split(/[\s,.!?;:।"'()\-–—/]+/).filter(Boolean);
+  const out=[];
+  toks.forEach(tk => { const id=ALIAS[tk]; if(id && !out.includes(id)) out.push(id); });
+  return out;
+}
+
+/* ---------- render ---------- */
+function renderCards(){
+  const box=$('cards');
+  let list = showAll ? ORDER[scenario] : (quickPick ? [quickPick] : matched);
+  $('allBtn').textContent = showAll ? t('hide') : t('all');
+  if(!list.length){
+    const names = ORDER[scenario].map(id=>WORDS[id].l[lang]).join(', ');
+    box.innerHTML = `<div class="empty" style="flex:1">${t('none')}<br><strong>${names}</strong></div>`;
+    return;
+  }
+  box.innerHTML = list.map((id,i)=>`
+    <article class="card" aria-label="${WORDS[id].l[lang]}">
+      ${svg(id)}
+      <div class="word">${WORDS[id].l[lang]}</div>
+      ${lang!=='en'?`<div class="en">${WORDS[id].l.en}</div>`:''}
+      <div class="how">${WORDS[id].how[lang]}</div>
+      ${list.length>1?`<div class="count">${i+1} / ${list.length}</div>`:''}
+    </article>`).join('');
+  box.scrollTo({left:0});
+}
+function renderQuick(){
+  $('quick').innerHTML = ORDER[scenario].slice(0,6).map(id=>
+    `<button class="chip ${quickPick===id?'sel':''}" data-id="${id}">${WORDS[id].l[lang]}</button>`).join('');
+}
+function renderSentence(){
+  const el=$('sentence');
+  if(!current){ el.className='sentence ph'; el.textContent=t('empty'); return; }
+  el.className='sentence'; el.textContent=M[current].s[lang];
+}
+function renderGrid(){
+  $('mgrid').innerHTML = GRID[scenario].map(id=>{
+    const m=M[id];
+    return `<button class="mbtn ${m.cls||''} ${m.alert?'alert':''}" data-id="${id}" aria-label="${m.s[lang]}"><span class="ic" aria-hidden="true">${m.ic}</span><span class="lb">${m.l[lang]}</span></button>`;
+  }).join('');
+}
+function renderChat(){
+  const c=$('chat');
+  if(!chat.length){ c.innerHTML=`<div class="none">${t('chatEmpty')}</div>`; return; }
+  c.innerHTML = chat.map(m=>`<div class="msg ${m.who}"><small>${m.who==='hear'?'👂 '+UI.h1[lang]:(m.cam?'📷 ':'🤟 ')+UI.h2[lang]}</small>${m.text.replace(/</g,'&lt;')}</div>`).join('');
+  c.scrollTop=c.scrollHeight;
+}
+function addChat(who,text,cam){ text=(text||'').trim(); if(!text) return; chat.push({who,text,cam:!!cam}); renderChat(); }
+function renderStatic(){
+  document.documentElement.lang = lang;
+  $('tag').textContent=t('tag'); $('scLabel').textContent=t('where');
+  const opts=$('scenario').options;
+  ['hospital','clinic','railway'].forEach((k,i)=>opts[i].textContent=t(k));
+  $('h1t').textContent=t('h1'); $('h1s').textContent=t('h1s');
+  $('micLabel').textContent = listening ? t('listening') : t('tap');
+  $('text').placeholder=t('ph'); $('qwT').textContent=t('quick');
+  $('h2t').textContent=t('h2'); $('h2s').textContent=t('h2s');
+  $('speak').textContent=t('repeat'); $('send').textContent=t('send');
+  $('h3c').textContent=t('chat'); renderCamUI(); $('clearChat').textContent=t('clear');
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lang===lang));
+  renderQuick(); renderCards(); renderSentence(); renderGrid(); renderChat();
+}
+
+/* ---------- events ---------- */
+$('scenario').addEventListener('change',e=>{scenario=e.target.value; quickPick=null; current=null; renderStatic();});
+document.querySelector('.langs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  lang=b.dataset.lang;
+  if(listening) stopMic();
+  renderStatic();
+});
+$('text').addEventListener('input',e=>{ matched=detect(e.target.value); quickPick=null; showAll=false; renderQuick(); renderCards(); });
+$('quick').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  quickPick = quickPick===b.dataset.id ? null : b.dataset.id; showAll=false; renderQuick(); renderCards();
+});
+$('allBtn').addEventListener('click',()=>{ showAll=!showAll; renderCards(); });
+$('mgrid').addEventListener('click',e=>{
+  const b=e.target.closest('.mbtn'); if(!b) return;
+  current=b.dataset.id;
+  addChat('sign',M[current].s[lang]);
+  renderSentence(); say();
+  b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'),180);
+});
+$('speak').addEventListener('click',say);
+$('clearChat').addEventListener('click',()=>{chat=[]; renderChat();});
+function sendTyped(){ const v=$('text').value; if(!v.trim()) return; addChat('hear',v); $('text').value=''; }
+$('send').addEventListener('click',sendTyped);
+$('text').addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendTyped(); } });
+
+/* ---------- speech out ---------- */
+function say(){
+  const st=$('status2'); st.className='status'; st.textContent='';
+  if(!current) return;
+  if(!('speechSynthesis' in window)){ st.className='status err'; st.textContent=t('ttsFail'); return; }
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(M[current].s[lang]);
+    u.lang=LANGS[lang]; u.rate=.9;
+    const v=(speechSynthesis.getVoices()||[]).filter(v=>v.lang && v.lang.toLowerCase().startsWith(lang));
+    if(v.length) u.voice=v[0]; else if(speechSynthesis.getVoices().length){ st.textContent=t('noVoice'); }
+    speechSynthesis.speak(u);
+  }catch(err){ st.className='status err'; st.textContent=t('ttsFail'); }
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>{};
+
+/* ---------- speech in ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, listening=false, heard='';
+function setStatus(msg,err){ const s=$('status'); s.textContent=msg||''; s.className='status'+(err?' err':''); }
+function stopMic(){ try{rec&&rec.stop();}catch(e){} listening=false; $('mic').classList.remove('on'); $('micLabel').textContent=t('tap'); }
+$('mic').addEventListener('click',()=>{
+  if(listening){ stopMic(); return; }
+  if(!SR){ setStatus(t('micFail'),true); $('text').focus(); return; }
+  try{
+    rec=new SR(); rec.lang=LANGS[lang]; rec.interimResults=true; rec.continuous=false;
+    rec.onstart=()=>{ heard=''; listening=true; $('mic').classList.add('on'); $('micLabel').textContent=t('listening'); setStatus(''); };
+    rec.onresult=ev=>{
+      let txt=''; for(let i=0;i<ev.results.length;i++) txt+=ev.results[i][0].transcript;
+      heard=txt; $('text').value=txt; matched=detect(txt); quickPick=null; showAll=false; renderQuick(); renderCards();
+    };
+    rec.onerror=ev=>{
+      if(ev.error==='no-speech') setStatus(t('noSpeech'),true);
+      else { setStatus(t('micFail'),true); $('text').focus(); }
+    };
+    rec.onend=()=>{ if(heard.trim()){ addChat('hear',heard); $('text').value=''; heard=''; } listening=false; $('mic').classList.remove('on'); $('micLabel').textContent=t('tap'); };
+    rec.start();
+  }catch(err){ setStatus(t('micFail'),true); $('text').focus(); }
+});
+
+
+/* ---------- camera hand signs (MediaPipe HandLandmarker) ---------- */
+const HOLD_MS = 2000;
+const CAM = {
+  open: {ic:'🖐️', id:'camHello', n:{en:'Open Palm',hi:'खुली हथेली',te:'తెరిచిన అరచేతి',ta:'திறந்த உள்ளங்கை'}},
+  thumb:{ic:'👍', id:'yes',      n:{en:'Thumbs Up',hi:'अंगूठा ऊपर',te:'బొటనవేలు పైకి',ta:'கட்டைவிரல் மேலே'}},
+  fist: {ic:'✊', id:'no',       n:{en:'Closed Fist',hi:'बंद मुट्ठी',te:'మూసిన పిడికిలి',ta:'மூடிய முஷ்டி'}},
+  peace:{ic:'✌️', id:'camThanks',n:{en:'Peace Sign',hi:'पीस साइन (V)',te:'పీస్ సైన్ (V)',ta:'அமைதி சைகை (V)'}}
+};
+/* lm = 21 normalized landmarks. Returns open | thumb | fist | peace | null (null when unsure). */
+function classifyHand(lm){
+  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const ratio=(tip,pip)=>d(lm[0],lm[tip])/d(lm[0],lm[pip]);
+  const st=[[8,6],[12,10],[16,14],[20,18]].map(([tip,pip])=>{
+    const r=ratio(tip,pip); return r>1.25?'e':(r<1.0?'c':'?');
+  });
+  if(st.includes('?')) return null;
+  const [i,m,r,p]=st;
+  const palm=d(lm[0],lm[9]);
+  const thumbUp = lm[4].y<lm[3].y && lm[3].y<lm[2].y && (lm[2].y-lm[4].y)>0.6*palm
+                  && Math.abs(lm[4].y-lm[2].y)>Math.abs(lm[4].x-lm[2].x);
+  if(i==='e'&&m==='e'&&r==='e'&&p==='e') return 'open';
+  if(i==='e'&&m==='e'&&r==='c'&&p==='c') return 'peace';
+  if(i==='c'&&m==='c'&&r==='c'&&p==='c') return thumbUp?'thumb':'fist';
+  return null;
+}
+const cam={stream:null,raf:0,lmk:null,cand:null,since:0,lastSeen:0,fired:null,cool:0,lastTime:-1,state:'idle',msg:''};
+const LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function camSay(key,err){ cam.msg=key; const e=$('camstatus'); e.textContent=key?t(key):''; e.className='status'+(err?' err':''); }
+function renderCamUI(){
+  $('camT').textContent=t('camT');
+  $('camBtn').textContent = cam.stream ? t('camStop') : t('camStart');
+  $('legend').innerHTML = Object.values(CAM).map(c=>`<div><b>${c.ic}</b><span><strong>${c.n[lang]}</strong> → ${M[c.id].s[lang]}</span></div>`).join('');
+  if(cam.msg) camSay(cam.msg, cam.msg==='camBlocked'||cam.msg==='camModelFail');
+}
+async function loadLandmarker(){
+  if(cam.lmk) return cam.lmk;
+  const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const mod=await import(V+'/vision_bundle.mjs');
+  const fs=await mod.FilesetResolver.forVisionTasks(V+'/wasm');
+  const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  const mk=delegate=>mod.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate},runningMode:'VIDEO',numHands:1});
+  try{ cam.lmk=await mk('GPU'); }catch(e){ cam.lmk=await mk('CPU'); }
+  return cam.lmk;
+}
+async function startCam(){
+  // unlock speech on this tap so later (timer-triggered) speech is allowed on phones
+  try{ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } }catch(e){}
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ camSay('camBlocked',true); return; }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false}); }
+  catch(e){ camSay('camBlocked',true); return; }
+  camSay('camLoad');
+  try{ await loadLandmarker(); }
+  catch(e){ stream.getTracks().forEach(tr=>tr.stop()); camSay('camModelFail',true); return; }
+  cam.stream=stream; cam.cand=null; cam.fired=null; cam.cool=0; cam.lastTime=-1;
+  const v=$('vid'); v.srcObject=stream;
+  await new Promise(res=>{ if(v.readyState>=1) res(); else v.onloadedmetadata=()=>res(); });
+  try{ await v.play(); }catch(e){}
+  const w=$('camwrap'); w.hidden=false; w.style.aspectRatio=(v.videoWidth||4)+'/'+(v.videoHeight||3);
+  $('ov').width=v.videoWidth; $('ov').height=v.videoHeight;
+  $('holdbar').hidden=false; $('camtag').textContent=''; camSay('camReady'); renderCamUI();
+  cam.raf=requestAnimationFrame(camLoop);
+}
+function stopCam(){
+  cancelAnimationFrame(cam.raf);
+  if(cam.stream) cam.stream.getTracks().forEach(tr=>tr.stop());
+  cam.stream=null; cam.cand=null; $('vid').srcObject=null;
+  $('camwrap').hidden=true; $('holdbar').hidden=true; $('holdfill').style.width='0';
+  camSay(''); renderCamUI();
+}
+function drawHand(lm){
+  const c=$('ov'), g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
+  if(!lm) return;
+  g.lineWidth=3; g.strokeStyle='#F2A33A'; g.fillStyle='#fff';
+  LINKS.forEach(([a,b])=>{ g.beginPath(); g.moveTo(lm[a].x*c.width,lm[a].y*c.height); g.lineTo(lm[b].x*c.width,lm[b].y*c.height); g.stroke(); });
+  lm.forEach(p=>{ g.beginPath(); g.arc(p.x*c.width,p.y*c.height,4,0,7); g.fill(); });
+}
+function trackSign(sign,now){
+  if(sign!==cam.fired) cam.fired=null;           // must lower/change the sign before the same one can fire again
+  if(cam.fired){ $('holdfill').style.width='100%'; return; }
+  if(now<cam.cool){ return; }
+  if(sign){
+    if(sign!==cam.cand){ cam.cand=sign; cam.since=now; }
+    cam.lastSeen=now;
+    const p=Math.min(1,(now-cam.since)/HOLD_MS);
+    $('holdfill').style.width=(p*100)+'%';
+    $('camtag').textContent=CAM[sign].ic+' '+CAM[sign].n[lang];
+    if(cam.msg!=='camHold') camSay('camHold');
+    if(p>=1) fireSign(sign,now);
+  }else if(cam.cand && now-cam.lastSeen>300){   // tolerate brief tracking dropouts
+    cam.cand=null; $('holdfill').style.width='0'; $('camtag').textContent='';
+  }
+}
+function fireSign(sign,now){
+  const id=CAM[sign].id;
+  current=id; addChat('sign',M[id].s[lang],true); renderSentence(); say();
+  cam.fired=sign; cam.cand=null; cam.cool=now+800;
+  camSay('camDone');
+}
+function camLoop(){
+  if(!cam.stream) return;
+  const v=$('vid'), now=performance.now();
+  if(v.readyState>=2 && v.currentTime!==cam.lastTime){
+    cam.lastTime=v.currentTime;
+    let lm=null;
+    try{ const res=cam.lmk.detectForVideo(v,now); lm=(res.landmarks&&res.landmarks[0])||null; }catch(e){}
+    drawHand(lm);
+    if(!lm){
+      trackSign(null,now);
+      if(!cam.cand && !cam.fired){ $('camtag').textContent=''; if(cam.msg!=='camNoHand') camSay('camNoHand'); $('holdfill').style.width='0'; }
+    }else{
+      const sign=classifyHand(lm);
+      if(!sign && !cam.cand && !cam.fired && cam.msg!=='camReady') camSay('camReady');
+      trackSign(sign,now);
+    }
+  }
+  cam.raf=requestAnimationFrame(camLoop);
+}
+$('camBtn').addEventListener('click',()=>{ cam.stream?stopCam():startCam(); });
+
+renderStatic();
+</script>
+</body>
+</html>

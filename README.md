@@ -27,4 +27,14 @@ This prototype was architected, prompted, and iterated rapidly using **Wispr Flo
 * **Frontend:** HTML5, CSS3, Vanilla JavaScript (Single-file portable architecture)
 * **Voice Input & Output:** Web Speech API (`SpeechRecognition` & `speechSynthesis`)
 * **Computer Vision / Hand Tracking:** MediaPipe HandLandmarker
-* 
+
+
+## Run with Docker
+
+Start the application locally with one command:
+
+```bash
+docker build -t mouth-app . && docker run -p 8080:80 mouth-app
+```
+
+Open `http://localhost:8080` in your browser to view the app.
